@@ -1,0 +1,8 @@
+; {{ bind9_soa_include.description | default('SOA record') }}
+@ IN SOA {{ bind9_soa_include.mname }}. {{ bind9_soa_include.rname }}. (
+    {{ '%10s' | format(bind9_soa_serial) }} ; serial
+    {{ '%10s' | format(bind9_soa_include.refresh | default(14400)) }} ; refresh
+    {{ '%10s' | format(bind9_soa_include.retry | default(3600)) }} ; retry
+    {{ '%10s' | format(bind9_soa_include.expire | default(604800)) }} ; expire
+    {{ '%10s' | format(bind9_soa_include.minimum | default(10800)) }} ; minimum
+)

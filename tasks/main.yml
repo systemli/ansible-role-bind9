@@ -122,6 +122,12 @@
     - Zone file change
     - Reload bind9
 
+- name: Install bind9 SOA include file
+  ansible.builtin.include_tasks: soa_serial.yml
+  when:
+    - bind9_authoritative
+    - bind9_soa_include | length > 0
+
 - name: Install bind9 rndc key
   ansible.builtin.template:
     src: "{{ bind9_templates | default('') }}bind/rndc.key.j2"

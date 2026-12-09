@@ -65,6 +65,8 @@ argument_specs:
       bind9_authoritative_includes:
         type: list
         elements: str
+      bind9_soa_include:
+        type: dict
       bind9_dnssec_zones_default_enabled:
         type: bool
       bind9_dnssec_policies:

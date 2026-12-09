@@ -1,0 +1,30 @@
+---
+# Manage the shared SOA include file. The serial is kept as is, unless
+# bind9_soa_bump is set (by the "Zone file change" handler): then it becomes
+# YYYYMMDD01 on a new day, or is incremented by one.
+- name: Read current SOA include file
+  ansible.builtin.slurp:
+    src: "{{ bind9_zonedir }}/includes/soa"
+  register: bind9_soa_current
+  failed_when: false
+  check_mode: false
+
+- name: Determine SOA serial
+  ansible.builtin.set_fact:
+    bind9_soa_serial: >-
+      {%- set today = now(fmt='%Y%m%d') -%}
+      {%- set old = bind9_soa_current.content | default('') | b64decode
+            | regex_search('^\\s*(\\d{10})\\s*;\\s*serial', '\\1', multiline=True)
+            | default([today ~ '01'], true) | first -%}
+      {%- if not bind9_soa_bump | default(false) -%}{{ old }}
+      {%- elif today > old[:8] -%}{{ today }}01
+      {%- else -%}{{ old | int + 1 }}
+      {%- endif -%}
+
+- name: Install SOA include file
+  ansible.builtin.template:
+    src: "{{ bind9_templates | default('') }}bind/zones/includes/soa.j2"
+    dest: "{{ bind9_zonedir }}/includes/soa"
+    owner: root
+    group: "{{ bind9_group }}"
+    mode: "0644"
