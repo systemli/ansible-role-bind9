@@ -97,6 +97,19 @@ bind9_zones_static: []
 # Authoritative include files
 bind9_authoritative_includes: []
 
+# Shared SOA include file `{{ bind9_zonedir }}/includes/soa` for static zones
+# (`$INCLUDE /etc/bind/zones/includes/soa`). Its serial is bumped on every zone
+# file change. Disabled when empty.
+# bind9_soa_include:
+#   mname: ns1.example.org
+#   rname: hostmaster.example.org
+#   description: SOA record for all static zones  # optional
+#   refresh: 14400                                # optional
+#   retry: 3600                                   # optional
+#   expire: 604800                                # optional
+#   minimum: 10800                                # optional
+bind9_soa_include: {}
+
 # DNSSEC is activated for all DNS zones per default
 bind9_dnssec_zones_default_enabled: true
 

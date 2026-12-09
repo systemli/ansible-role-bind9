@@ -125,6 +125,18 @@ And similarly `zone_my_reverse_inaddr_arpa` and `zone_my_reverse_ip6_arpa` for I
 
 * deploy role to your servers
 
+### Shared SOA record for static zones
+
+Static zones can share one SOA record by including `$INCLUDE /etc/bind/zones/includes/soa` instead of defining their own. Set `bind9_soa_include` to let the role manage this file:
+
+```yaml
+bind9_soa_include:
+  mname: ns1.example.org
+  rname: hostmaster.example.org
+```
+
+The serial is kept on regular runs and bumped whenever a zone or include file changes (`YYYYMMDD01` on a new day, otherwise incremented by one). Optional keys: `description`, `refresh`, `retry`, `expire`, `minimum`.
+
 ### DDNS updates
 
 ## Key generation

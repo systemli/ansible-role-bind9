@@ -8,10 +8,16 @@
     name: bind9
     state: restarted
 
+# Must be defined before "Reload bind9": handlers run in definition order
+- name: Zone file change
+  ansible.builtin.include_tasks: soa_serial.yml
+  vars:
+    bind9_soa_bump: true
+  when:
+    - bind9_authoritative
+    - bind9_soa_include | length > 0
+
 - name: Reload bind9
   ansible.builtin.service:
     name: bind9
     state: reloaded
-
-- name: Zone file change
-  ansible.builtin.meta: noop

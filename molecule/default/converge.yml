@@ -2,5 +2,10 @@
 - name: Converge
   hosts: all
   become: true
+  vars:
+    bind9_authoritative: true
+    bind9_soa_include:
+      mname: ns1.example.org
+      rname: hostmaster.example.org
   roles:
     - role: ansible-role-bind9

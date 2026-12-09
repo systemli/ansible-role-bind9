@@ -1,0 +1,17 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read SOA include file
+      ansible.builtin.slurp:
+        src: /etc/bind/zones/includes/soa
+      register: soa
+
+    - name: Check SOA include file
+      ansible.builtin.assert:
+        that:
+          - "'@ IN SOA ns1.example.org. hostmaster.example.org. (' in soa.content | b64decode"
+          - soa.content | b64decode is search('^\\s*\\d{10} ; serial$', multiline=True)
+        quiet: true
