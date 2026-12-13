@@ -1,0 +1,17 @@
+---
+- name: Prepare
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create zone directory
+      ansible.builtin.file:
+        path: /etc/bind/zones
+        state: directory
+        mode: "0755"
+
+    - name: Create a stale journal for the static zone
+      ansible.builtin.copy:
+        content: stale journal
+        dest: /etc/bind/zones/db.example.test.jnl
+        mode: "0644"

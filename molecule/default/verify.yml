@@ -15,3 +15,14 @@
           - "'@ IN SOA ns1.example.org. hostmaster.example.org. (' in soa.content | b64decode"
           - soa.content | b64decode is search('^\\s*\\d{10} ; serial$', multiline=True)
         quiet: true
+
+    - name: Stat journal of the static zone
+      ansible.builtin.stat:
+        path: /etc/bind/zones/db.example.test.jnl
+      register: journal
+
+    - name: Check that the stale journal was removed
+      ansible.builtin.assert:
+        that:
+          - not journal.stat.exists
+        quiet: true
