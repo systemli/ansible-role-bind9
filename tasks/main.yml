@@ -183,6 +183,7 @@
   when:
     - bind9_authoritative
     - item.type | default(bind9_zone_type) == 'primary'
+  register: bind9_reg_dynamic_zones
   notify:
     - Zone file change
     - Reload bind9
@@ -203,9 +204,23 @@
   when:
     - bind9_authoritative
     - item.type | default(bind9_zone_type) == 'primary'
+  register: bind9_reg_static_zones
   notify:
     - Zone file change
     - Reload bind9
+  tags:
+    - role:bind9:zones
+
+# A journal only applies on top of the zone file it was written for. After the
+# zone file was replaced, BIND fails on the next start with "journal rollforward
+# failed: journal out of sync with zone" and does not load the zone at all.
+- name: Remove stale journals of replaced zone files
+  ansible.builtin.file:
+    path: "{{ bind9_zonedir }}/db.{{ item.item.name }}.jnl"
+    state: absent
+  loop: "{{ (bind9_reg_dynamic_zones.results + bind9_reg_static_zones.results) | selectattr('changed') | list }}"
+  loop_control:
+    label: "{{ item.item.name }}"
   tags:
     - role:bind9:zones
 

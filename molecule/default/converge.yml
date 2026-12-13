@@ -7,5 +7,7 @@
     bind9_soa_include:
       mname: ns1.example.org
       rname: hostmaster.example.org
+    bind9_zones_static:
+      - name: example.test
   roles:
     - role: ansible-role-bind9
